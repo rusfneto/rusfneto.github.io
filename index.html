@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitrine Mercado Livre - Produtos em Destaque</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        .vitrine-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .update-info {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .update-info .status {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.6);
+            color: white;
+        }
+
+        .btn-refresh.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product-image.no-image {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 3rem;
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-body {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-brand {
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.4;
+            min-height: 2.8em;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-seller {
+            font-size: 0.8rem;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .stars {
+            color: #ffc107;
+            display: flex;
+            gap: 2px;
+        }
+
+        .rating-count {
+            color: #999;
+            font-size: 0.8rem;
+        }
+
+        .product-price {
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .original-price {
+            font-size: 0.9rem;
+            color: #999;
+            text-decoration: line-through;
+            margin-bottom: 5px;
+        }
+
+        .current-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .installment {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .shipping {
+            font-size: 0.85rem;
+            color: #27ae60;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: white;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            opacity: 0.9;
+        }
+
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 30px 20px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-refresh {
+                width: 100%;
+            }
+
+            .current-price {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 20px 0;
+                margin-bottom: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .product-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="vitrine-container">
+            <h1><i class="fas fa-store"></i> Vitrine Mercado Livre</h1>
+            <p>Produtos em destaque com atualização automática</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="vitrine-container">
+        <!-- Controls -->
+        <div class="controls">
+            <div class="update-info">
+                <span class="status">Status:</span> 
+                <span id="status-text">Carregando produtos...</span>
+                <span id="last-update" style="display: none; margin-left: 10px; color: #999;">Última atualização: <span id="update-time">--:--:--</span></span>
+            </div>
+            <button class="btn-refresh" id="btn-refresh" onclick="atualizarProdutos()">
+                <i class="fas fa-sync-alt"></i> Atualizar Agora
+            </button>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-container" class="products-grid">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p><i class="fas fa-info-circle"></i> Esta vitrine atualiza automaticamente a cada 30 segundos</p>
+        <p>Desenvolvido com HTML, CSS, JavaScript e Bootstrap</p>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Dados de exemplo dos produtos (simulando dados do Mercado Livre)
+        const produtosExemplo = [
+            {
+                id: 1,
+                marca: "PHILCO",
+                titulo: "Panela De Pressão Philco 5 Litros Multifuncional Digital",
+                preco: 519.90,
+                precoOriginal: 699.90,
+                desconto: 25,
+                vendedor: "Tech Shop",
+                imagem: "https://via.placeholder.com/300x250?text=Panela+Philco",
+                avaliacao: 4.9,
+                avaliacoes: 83,
+                parcelamento: "12x R$ 50,27",
+                frete: "Frete grátis"
+            },
+            {
+                id: 2,
+                marca: "BRINOX",
+                titulo: "Jogo De Panelas Easy Gris Indução + Utensílios 10 Pçs",
+                preco: 564.00,
+                precoOriginal: 600.00,
+                desconto: 6,
+                vendedor: "Loja Oficial",
+                imagem: "https://via.placeholder.com/300x250?text=Panelas+Brinox",
+                avaliacao: 5.0,
+                avaliacoes: 156,
+                parcelamento: "12x R$ 54,54",
+                frete: "Frete grátis"
+            },
+            {
+                id: 3,
+                marca: "ELECTROLUX",
+                titulo: "Purificador De Água Gelada Fria E Natural Eletrônico",
+                preco: 618.90,
+                precoOriginal: 765.00,
+                desconto: 19,
+                vendedor: "Mercado Livre",
+                imagem: "https://via.placeholder.com/300x250?text=Purificador+Electrolux",
+                avaliacao: 4.8,
+                avaliacoes: 1533,
+                parcelamento: "10x R$ 61,89 sem juros",
+                frete: "Frete grátis"
+            },
+            {
+                id: 4,
+                marca: "CONSUL",
+                titulo: "Micro-ondas Cm020bf 20 Litros Espelhado Com Função Descongelar",
+                preco: 635.00,
+                precoOriginal: 635.00,
+                desconto: 0,
+                vendedor: "Consul",
+                imagem: "https://via.placeholder.com/300x250?text=Microondas+Consul",
+                avaliacao: 4.7,
+                avaliacoes: 245,
+                parcelamento: "18x R$ 35,28 sem juros",
+                frete: "Frete grátis"
+            }
+        ];
+
+        // Variáveis globais
+        let intervaloAtualizacao = null;
+        let contadorAtualizacoes = 0;
+
+        // Função para renderizar as estrelas de avaliação
+        function renderizarEstrelas(avaliacao) {
+            const estrelas = Math.round(avaliacao);
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                html += `<i class="fas fa-star" style="color: ${i < estrelas ? '#ffc107' : '#ddd'};"></i>`;
+            }
+            return html;
+        }
+
+        // Função para renderizar um card de produto
+        function renderizarProduto(produto) {
+            const desconto = produto.desconto > 0 ? `<div class="discount-badge">${produto.desconto}% OFF</div>` : '';
+            
+            return `
+                <div class="product-card">
+                    <div class="product-image">
+                        <img src="${produto.imagem}" alt="${produto.titulo}" onerror="this.parentElement.classList.add('no-image'); this.style.display='none';">
+                        ${desconto}
+                    </div>
+                    <div class="product-body">
+                        <div class="product-brand">${produto.marca}</div>
+                        <h3 class="product-title">${produto.titulo}</h3>
+                        <div class="product-seller"><i class="fas fa-store"></i> ${produto.vendedor}</div>
+                        <div class="rating">
+                            <div class="stars">${renderizarEstrelas(produto.avaliacao)}</div>
+                            <span class="rating-count">(${produto.avaliacoes})</span>
+                        </div>
+                        <div class="product-price">
+                            ${produto.precoOriginal > produto.preco ? `<div class="original-price">R$ ${produto.precoOriginal.toFixed(2).replace('.', ',')}</div>` : ''}
+                            <div class="current-price">R$ ${produto.preco.toFixed(2).replace('.', ',')}</div>
+                            <div class="installment">${produto.parcelamento}</div>
+                            <div class="shipping"><i class="fas fa-truck"></i> ${produto.frete}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Função para atualizar os produtos
+        function atualizarProdutos() {
+            const container = document.getElementById('products-container');
+            const btnRefresh = document.getElementById('btn-refresh');
+            const statusText = document.getElementById('status-text');
+            const lastUpdate = document.getElementById('last-update');
+            const updateTime = document.getElementById('update-time');
+
+            // Mostrar estado de carregamento
+            btnRefresh.classList.add('loading');
+            statusText.textContent = 'Atualizando produtos...';
+
+            // Simular delay de requisição (em produção, seria uma chamada AJAX)
+            setTimeout(() => {
+                try {
+                    // Embaralhar produtos aleatoriamente para simular atualização
+                    const produtosAtualizados = [...produtosExemplo].sort(() => Math.random() - 0.5);
+                    
+                    // Renderizar produtos
+                    container.innerHTML = produtosAtualizados.map(p => renderizarProduto(p)).join('');
+                    
+                    // Atualizar status
+                    contadorAtualizacoes++;
+                    const agora = new Date();
+                    const horas = String(agora.getHours()).padStart(2, '0');
+                    const minutos = String(agora.getMinutes()).padStart(2, '0');
+                    const segundos = String(agora.getSeconds()).padStart(2, '0');
+                    
+                    statusText.textContent = `✓ Produtos carregados (${contadorAtualizacoes} atualizações)`;
+                    updateTime.textContent = `${horas}:${minutos}:${segundos}`;
+                    lastUpdate.style.display = 'inline';
+                    
+                    // Remover estado de carregamento
+                    btnRefresh.classList.remove('loading');
+                } catch (erro) {
+                    console.error('Erro ao atualizar produtos:', erro);
+                    statusText.textContent = '✗ Erro ao carregar produtos';
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Erro ao carregar produtos</h3>
+                            <p>Tente novamente mais tarde</p>
+                        </div>
+                    `;
+                    btnRefresh.classList.remove('loading');
+                }
+            }, 800);
+        }
+
+        // Função para iniciar atualização automática
+        function iniciarAtualizacaoAutomatica() {
+            // Carregar produtos na primeira vez
+            atualizarProdutos();
+
+            // Atualizar a cada 30 segundos
+            intervaloAtualizacao = setInterval(() => {
+                atualizarProdutos();
+            }, 30000);
+        }
+
+        // Inicializar quando o documento estiver pronto
+        document.addEventListener('DOMContentLoaded', () => {
+            iniciarAtualizacaoAutomatica();
+        });
+
+        // Limpar intervalo quando a página for fechada
+        window.addEventListener('beforeunload', () => {
+            if (intervaloAtualizacao) {
+                clearInterval(intervaloAtualizacao);
+            }
+        });
+    </script>
+</body>
+</html>
